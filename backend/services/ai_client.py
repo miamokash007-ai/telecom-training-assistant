@@ -70,21 +70,19 @@ def generate(
 # Gemini REST implementation
 # ---------------------------------------------------------------------------
 
+# Models tried in order — lite models have higher availability on free tier
+_GEMINI_MODEL_CASCADE = [
+    'gemini-flash-lite-latest',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-3.8-flash',
+]
+
 def _gemini(cfg, prompt: str, system_prompt: str, max_tokens: int, temperature: float) -> str:
-    """Call Gemini 1.5 Flash via REST API."""
+    """Call Gemini via REST API. Cascades through models on 503/429."""
+    import time
 
-    # Gemini API keys always start with 'AIza' — skip fast if key looks wrong
-    if not cfg.GEMINI_API_KEY.startswith('AIza'):
-        raise ValueError(f'Gemini API key appears invalid (expected AIza... prefix)')
-
-    url = (
-        f'https://generativelanguage.googleapis.com/v1beta/models/'
-        f'{cfg.GEMINI_MODEL}:generateContent?key={cfg.GEMINI_API_KEY}'
-    )
-
-    contents = []
-
-    # Use systemInstruction for Gemini 1.5+
+    # Build the request payload once
     payload = {
         'contents': [{'role': 'user', 'parts': [{'text': prompt[:6000]}]}],
         'generationConfig': {
@@ -92,16 +90,32 @@ def _gemini(cfg, prompt: str, system_prompt: str, max_tokens: int, temperature: 
             'temperature': temperature,
         },
     }
-
     if system_prompt:
-        payload['system_instruction'] = {
-            'parts': [{'text': system_prompt[:2000]}]
-        }
+        payload['system_instruction'] = {'parts': [{'text': system_prompt[:2000]}]}
 
-    resp = requests.post(url, json=payload, timeout=30)
-    resp.raise_for_status()
-    data = resp.json()
-    return data['candidates'][0]['content']['parts'][0]['text'].strip()
+    # Use configured model first, then cascade through fallbacks
+    models_to_try = [cfg.GEMINI_MODEL] + [m for m in _GEMINI_MODEL_CASCADE if m != cfg.GEMINI_MODEL]
+
+    last_error = None
+    for model in models_to_try:
+        url = (
+            f'https://generativelanguage.googleapis.com/v1beta/models/'
+            f'{model}:generateContent?key={cfg.GEMINI_API_KEY}'
+        )
+        try:
+            resp = requests.post(url, json=payload, timeout=30)
+            if resp.status_code in (503, 429):
+                last_error = f'{model} returned {resp.status_code}'
+                time.sleep(1)
+                continue   # try next model
+            resp.raise_for_status()
+            data = resp.json()
+            return data['candidates'][0]['content']['parts'][0]['text'].strip()
+        except Exception as e:
+            last_error = str(e)
+            continue
+
+    raise RuntimeError(f'All Gemini models failed. Last error: {last_error}')
 
 
 # ---------------------------------------------------------------------------

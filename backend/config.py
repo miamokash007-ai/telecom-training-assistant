@@ -22,7 +22,7 @@ class Settings:
     # Gemini (primary AI)
     # -------------------------------------------------------------------------
     GEMINI_API_KEY: str  = os.getenv('GEMINI_API_KEY', '')
-    GEMINI_MODEL: str    = os.getenv('GEMINI_MODEL', 'gemini-1.5-flash')
+    GEMINI_MODEL: str    = os.getenv('GEMINI_MODEL', 'gemini-flash-lite-latest')
 
     # -------------------------------------------------------------------------
     # Groq (fallback AI)
