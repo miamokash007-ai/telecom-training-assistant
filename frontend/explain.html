@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explain Concept — TelecomBot</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:0.5rem;">
+          <span class="logo-icon">📡</span>
+          <span class="logo-text">TelecomBot</span>
+        </a>
+      </div>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="upload.html" class="nav-link">Upload</a>
+        <a href="explain.html" class="nav-link active">Explain</a>
+        <a href="quiz.html" class="nav-link">Quiz</a>
+        <a href="chat.html" class="nav-link">Chatbot</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <h1 class="page-title">🔍 Explain a Concept</h1>
+    <p class="page-subtitle">Enter a telecom topic and get a clear, simple explanation powered by IBM Granite.</p>
+
+    <div class="card">
+      <form id="explainForm">
+        <div class="form-group">
+          <label for="conceptInput" class="form-label">Topic or Concept</label>
+          <input type="text" id="conceptInput" class="form-input"
+            placeholder="e.g. OFDM modulation, LTE handover, 5G beamforming..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Detail Level</label>
+          <div class="radio-group">
+            <label><input type="radio" name="detailLevel" value="beginner" checked /> Beginner</label>
+            <label><input type="radio" name="detailLevel" value="intermediate" /> Intermediate</label>
+            <label><input type="radio" name="detailLevel" value="advanced" /> Advanced</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="explainBtn">Explain</button>
+      </form>
+    </div>
+
+    <div id="explanationResult" class="card hidden">
+      <h2 class="card-title" id="explanationTopic"></h2>
+      <div id="explanationText" class="explanation-body"></div>
+      <div id="sourcesBox" class="sources-box hidden">
+        <h3 class="sources-title">Sources</h3>
+        <ul id="sourcesList" class="sources-list"></ul>
+      </div>
+    </div>
+
+    <div id="explainLoading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p>IBM Granite is thinking…</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Problem Statement #26 · IBM Granite · IBM watsonx.ai</div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/explain.js"></script>
+</body>
+</html>

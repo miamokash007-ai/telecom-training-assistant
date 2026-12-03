@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Materials — TelecomBot</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:0.5rem;">
+          <span class="logo-icon">📡</span>
+          <span class="logo-text">TelecomBot</span>
+        </a>
+      </div>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="upload.html" class="nav-link active">Upload</a>
+        <a href="explain.html" class="nav-link">Explain</a>
+        <a href="quiz.html" class="nav-link">Quiz</a>
+        <a href="chat.html" class="nav-link">Chatbot</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <h1 class="page-title">📄 Upload Learning Materials</h1>
+    <p class="page-subtitle">Upload your telecom PDFs or text files to build your personal knowledge base.</p>
+
+    <div class="card upload-card">
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div id="dropZone" class="drop-zone">
+          <p class="drop-zone-text">Drag &amp; drop your file here, or click to select</p>
+          <p class="drop-zone-hint">Supported formats: PDF, TXT, DOCX · Max 50 MB</p>
+          <input type="file" id="fileInput" name="file" accept=".pdf,.txt,.docx" hidden />
+        </div>
+        <div id="fileInfo" class="file-info hidden"></div>
+        <button type="submit" class="btn btn-primary" id="uploadBtn" disabled>
+          Upload &amp; Process
+        </button>
+      </form>
+      <div id="uploadStatus" class="status-box hidden"></div>
+    </div>
+
+    <div class="card" id="uploadedDocs">
+      <h2 class="card-title">Uploaded Documents</h2>
+      <p class="muted" id="noDocsMsg">No documents uploaded yet.</p>
+      <ul id="docList" class="doc-list"></ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Problem Statement #26 · IBM Granite · IBM watsonx.ai</div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/upload.js"></script>
+</body>
+</html>

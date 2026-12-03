@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot — TelecomBot</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/chat.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:0.5rem;">
+          <span class="logo-icon">📡</span>
+          <span class="logo-text">TelecomBot</span>
+        </a>
+      </div>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="upload.html" class="nav-link">Upload</a>
+        <a href="explain.html" class="nav-link">Explain</a>
+        <a href="quiz.html" class="nav-link">Quiz</a>
+        <a href="chat.html" class="nav-link active">Chatbot</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="chat-layout">
+    <div class="chat-header">
+      <span class="chat-header-title">💬 TelecomBot Assistant</span>
+      <button id="clearChatBtn" class="btn btn-secondary btn-sm">Clear Chat</button>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+      <!-- Welcome message -->
+      <div class="chat-bubble assistant-bubble">
+        <div class="bubble-content">
+          Hello! I'm TelecomBot, your AI-powered telecom learning assistant. 
+          Ask me anything about telecommunications — LTE, 5G, OFDM, network protocols, and more.
+          <br/><br/>
+          <strong>Tip:</strong> Upload your study materials first so I can answer questions from your documents.
+        </div>
+        <span class="bubble-meta">TelecomBot</span>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="chat-input-row">
+        <textarea
+          id="chatInput"
+          class="chat-textarea"
+          placeholder="Ask a question about telecommunications…"
+          rows="1"
+        ></textarea>
+        <button id="sendBtn" class="btn btn-primary send-btn">Send</button>
+      </div>
+      <p class="chat-hint">Press <kbd>Ctrl+Enter</kbd> to send · <kbd>Enter</kbd> for new line</p>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz — TelecomBot</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:0.5rem;">
+          <span class="logo-icon">📡</span>
+          <span class="logo-text">TelecomBot</span>
+        </a>
+      </div>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="upload.html" class="nav-link">Upload</a>
+        <a href="explain.html" class="nav-link">Explain</a>
+        <a href="quiz.html" class="nav-link active">Quiz</a>
+        <a href="chat.html" class="nav-link">Chatbot</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <h1 class="page-title">📝 Generate a Quiz</h1>
+    <p class="page-subtitle">Auto-generate practice questions from your uploaded materials or any telecom topic.</p>
+
+    <!-- Quiz setup form -->
+    <div class="card" id="quizSetup">
+      <form id="quizForm">
+        <div class="form-group">
+          <label for="topicInput" class="form-label">Topic</label>
+          <input type="text" id="topicInput" class="form-input"
+            placeholder="e.g. 5G NR architecture, LTE-A carrier aggregation…" />
+        </div>
+        <div class="form-group">
+          <label for="numQuestions" class="form-label">Number of Questions</label>
+          <select id="numQuestions" class="form-input">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" id="quizBtn">Generate Quiz</button>
+      </form>
+    </div>
+
+    <!-- Loading state -->
+    <div id="quizLoading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p>IBM Granite is generating your quiz…</p>
+    </div>
+
+    <!-- Quiz rendering area -->
+    <div id="quizArea" class="hidden">
+      <div id="questionsList"></div>
+      <div class="quiz-actions">
+        <button id="submitQuizBtn" class="btn btn-primary">Submit Answers</button>
+        <button id="retryQuizBtn" class="btn btn-secondary hidden">Try Another Quiz</button>
+      </div>
+    </div>
+
+    <!-- Score result -->
+    <div id="quizResult" class="card hidden">
+      <h2 class="card-title">Your Score</h2>
+      <p id="scoreText" class="score-text"></p>
+      <div id="answersReview"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Problem Statement #26 · IBM Granite · IBM watsonx.ai</div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
