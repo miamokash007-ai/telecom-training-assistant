@@ -73,7 +73,8 @@ def create_app() -> Flask:
         return {
             'status': 'ok' if not missing else 'misconfigured',
             'missing_credentials': missing,
-            'granite_model': settings.GRANITE_MODEL_ID,
+            'ai_primary': 'Gemini ' + settings.GEMINI_MODEL,
+            'ai_fallback': 'Groq ' + settings.GROQ_MODEL,
         }
 
     return app
@@ -83,8 +84,8 @@ if __name__ == '__main__':
     app = create_app()
     missing = settings.validate()
     if missing:
-        print(f'\n⚠️  WARNING: Missing IBM credentials: {missing}')
-        print('   Copy .env.example to .env and fill in your watsonx.ai credentials.\n')
+        print(f'\n⚠️  WARNING: Missing AI credentials: {missing}')
+        print('   Copy .env.example to .env and fill in GEMINI_API_KEY / GROQ_API_KEY.\n')
     app.run(
         host='0.0.0.0',
         port=settings.PORT,
