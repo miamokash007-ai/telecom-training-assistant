@@ -52,11 +52,14 @@ def process_document(file_path: str, chunk_size: int = 1000, chunk_overlap: int 
 
 
 def _extract_pdf(path: str) -> List[dict]:
-    """Extract text page-by-page using PyMuPDF (fitz)."""
+    """Extract text page-by-page using PyMuPDF."""
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz  # preferred import name
     except ImportError:
-        raise ImportError('PyMuPDF is required for PDF processing. pip install PyMuPDF')
+        try:
+            import fitz  # older alias still works
+        except ImportError:
+            raise ImportError('PyMuPDF is required. pip install PyMuPDF')
 
     pages = []
     doc = fitz.open(path)
@@ -76,15 +79,14 @@ def _extract_txt(path: str) -> List[dict]:
 
 
 def _extract_docx(path: str) -> List[dict]:
-    """Extract text from a DOCX file using python-docx."""
+    """Extract text from a DOCX file using docx2txt (pure Python, no DLLs)."""
     try:
-        import docx
+        import docx2txt
     except ImportError:
-        raise ImportError('python-docx is required for DOCX processing. pip install python-docx')
+        raise ImportError('docx2txt is required for DOCX processing. pip install docx2txt')
 
-    doc = docx.Document(path)
-    text = '\n'.join(p.text for p in doc.paragraphs if p.text.strip())
-    return [{'page': 1, 'text': text}]
+    text = docx2txt.process(path)
+    return [{'page': 1, 'text': text or ''}]
 
 
 def _chunk_pages(pages: List[dict], filename: str, chunk_size: int, chunk_overlap: int) -> List[DocumentChunk]:
