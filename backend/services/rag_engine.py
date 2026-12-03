@@ -61,7 +61,7 @@ def answer_query(
         }
     """
     from services.vector_store import query_similar
-    from services.granite_client import generate
+    from services.ai_client import generate
 
     # 1. Retrieve relevant chunks
     chunks = query_similar(query, top_k=top_k)
@@ -113,7 +113,7 @@ def explain_concept(
         {"explanation": "...", "sources": [...]}
     """
     from services.vector_store import query_similar
-    from services.granite_client import generate
+    from services.ai_client import generate
 
     chunks = query_similar(concept, top_k=top_k)
     context = _build_context(chunks) or "No uploaded documents found. Using general knowledge."

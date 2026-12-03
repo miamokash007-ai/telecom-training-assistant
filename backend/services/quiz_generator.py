@@ -61,7 +61,7 @@ def generate_quiz(
     Raises:
         RuntimeError: if Granite returns unparseable JSON.
     """
-    from services.granite_client import generate
+    from services.ai_client import generate
 
     if not context:
         context = f"General telecommunications knowledge about {topic}."

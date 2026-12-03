@@ -1,26 +1,13 @@
 # =============================================================================
-# requirements.txt — Root-level for Vercel Python runtime
-# IMPORTANT: kept lightweight to stay under Vercel's 500 MB Lambda limit.
-# Heavy packages (sentence-transformers, chromadb, pytorch) are excluded.
-# Vector search is handled by pure-Python TF-IDF (no ML deps needed).
+# requirements.txt — Vercel + local dev
+# AI: Gemini (primary) + Groq (fallback) via REST — no heavy SDKs
+# Total bundle size: ~25 MB (well under Vercel's 500 MB limit)
 # =============================================================================
 
-# Web framework
 flask>=3.0
 flask-cors>=4.0
-
-# IBM Granite — HTTP only (no SDK, saves ~200 MB)
 requests>=2.31
-
-# PDF processing — PyMuPDF wheels are ~15 MB, acceptable
 PyMuPDF>=1.24
-
-# DOCX support
 python-docx>=1.1
-
-# Data validation
 pydantic>=2.0
-
-# Environment variable loading
 python-dotenv>=1.0
-
