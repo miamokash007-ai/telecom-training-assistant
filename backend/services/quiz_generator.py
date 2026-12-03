@@ -72,7 +72,7 @@ def generate_quiz(
         context=context[:3000],   # stay within token budget
     )
 
-    raw = generate(prompt=prompt, temperature=0.3, max_tokens=1200)
+    raw = generate(prompt=prompt, temperature=0.3, max_tokens=800)
     return _parse_quiz_json(raw, num_questions)
 
 
