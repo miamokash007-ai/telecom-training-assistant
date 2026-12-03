@@ -1,28 +1,13 @@
 """
-services/granite_client.py — IBM Granite / watsonx.ai API wrapper.
+services/granite_client.py — IBM Granite via watsonx.ai REST API.
 
-Authenticates with IBM Cloud IAM and calls the Granite 3.x instruct model
-via the official ibm-watsonx-ai SDK.
+Uses direct HTTP calls only (no ibm-watsonx-ai SDK) to stay within
+Vercel's 500 MB Lambda bundle size limit.
 """
-
-import os
-import sys
-
-# ---------------------------------------------------------------------------
-# Try to import the IBM watsonx.ai SDK. If it's not installed (e.g. during
-# Vercel build), we fall back to a direct HTTP call so the import never fails.
-# ---------------------------------------------------------------------------
-try:
-    from ibm_watsonx_ai import APIClient, Credentials
-    from ibm_watsonx_ai.foundation_models import ModelInference
-    from ibm_watsonx_ai.metanames import GenTextParamsMetaNames as GenParams
-    _SDK_AVAILABLE = True
-except ImportError:
-    _SDK_AVAILABLE = False
 
 import requests
 
-# Lazy import to avoid circular dependency
+
 def _settings():
     from config import settings
     return settings
@@ -69,47 +54,19 @@ def generate(
     if not cfg.WATSONX_API_KEY or not cfg.WATSONX_PROJECT_ID:
         raise RuntimeError(
             'IBM watsonx.ai credentials are not configured. '
-            'Set WATSONX_API_KEY and WATSONX_PROJECT_ID environment variables.'
+            'Set WATSONX_API_KEY and WATSONX_PROJECT_ID in Vercel Environment Variables.'
         )
 
     full_prompt = f"{system_prompt}\n\n{prompt}".strip() if system_prompt else prompt
 
-    if _SDK_AVAILABLE:
-        return _generate_via_sdk(cfg, full_prompt, max_new_tokens, temperature)
-    else:
-        return _generate_via_http(cfg, full_prompt, max_new_tokens, temperature)
-
-
-def _generate_via_sdk(cfg, prompt: str, max_new_tokens: int, temperature: float) -> str:
-    """Use ibm-watsonx-ai SDK."""
-    credentials = Credentials(
-        url=cfg.WATSONX_URL,
-        api_key=cfg.WATSONX_API_KEY,
-    )
-    model = ModelInference(
-        model_id=cfg.GRANITE_MODEL_ID,
-        credentials=credentials,
-        project_id=cfg.WATSONX_PROJECT_ID,
-    )
-    result = model.generate_text(
-        prompt=prompt,
-        params={
-            GenParams.MAX_NEW_TOKENS: max_new_tokens,
-            GenParams.TEMPERATURE: temperature,
-            GenParams.REPETITION_PENALTY: 1.1,
-        },
-    )
-    return result.strip()
-
-
-def _generate_via_http(cfg, prompt: str, max_new_tokens: int, temperature: float) -> str:
-    """Direct REST fallback when SDK is not installed."""
+    # Get IAM Bearer token
     token = _get_iam_token(cfg.WATSONX_API_KEY)
 
+    # Call watsonx.ai text generation REST API
     url = f"{cfg.WATSONX_URL}/ml/v1/text/generation?version=2023-05-29"
     payload = {
         'model_id': cfg.GRANITE_MODEL_ID,
-        'input': prompt,
+        'input': full_prompt,
         'parameters': {
             'max_new_tokens': max_new_tokens,
             'temperature': temperature,
