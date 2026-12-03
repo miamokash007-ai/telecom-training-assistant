@@ -75,6 +75,11 @@ def generate(
 
 def _gemini(cfg, prompt: str, system_prompt: str, max_tokens: int, temperature: float) -> str:
     """Call Gemini 1.5 Flash via REST API."""
+
+    # Gemini API keys always start with 'AIza' — skip fast if key looks wrong
+    if not cfg.GEMINI_API_KEY.startswith('AIza'):
+        raise ValueError(f'Gemini API key appears invalid (expected AIza... prefix)')
+
     url = (
         f'https://generativelanguage.googleapis.com/v1beta/models/'
         f'{cfg.GEMINI_MODEL}:generateContent?key={cfg.GEMINI_API_KEY}'
@@ -82,31 +87,21 @@ def _gemini(cfg, prompt: str, system_prompt: str, max_tokens: int, temperature: 
 
     contents = []
 
-    # Gemini uses a 'contents' array; prepend system prompt as a user turn if present
-    if system_prompt:
-        contents.append({
-            'role': 'user',
-            'parts': [{'text': system_prompt}],
-        })
-        contents.append({
-            'role': 'model',
-            'parts': [{'text': 'Understood. I will follow these instructions.'}],
-        })
-
-    contents.append({
-        'role': 'user',
-        'parts': [{'text': prompt}],
-    })
-
+    # Use systemInstruction for Gemini 1.5+
     payload = {
-        'contents': contents,
+        'contents': [{'role': 'user', 'parts': [{'text': prompt[:6000]}]}],
         'generationConfig': {
             'maxOutputTokens': max_tokens,
             'temperature': temperature,
         },
     }
 
-    resp = requests.post(url, json=payload, timeout=60)
+    if system_prompt:
+        payload['system_instruction'] = {
+            'parts': [{'text': system_prompt[:2000]}]
+        }
+
+    resp = requests.post(url, json=payload, timeout=30)
     resp.raise_for_status()
     data = resp.json()
     return data['candidates'][0]['content']['parts'][0]['text'].strip()
@@ -120,13 +115,16 @@ def _groq(cfg, prompt: str, system_prompt: str, max_tokens: int, temperature: fl
     """Call Groq (LLaMA 3) via OpenAI-compatible REST API."""
     messages = []
     if system_prompt:
-        messages.append({'role': 'system', 'content': system_prompt})
-    messages.append({'role': 'user', 'content': prompt})
+        # Groq has an 8192-token context limit — truncate system prompt to be safe
+        truncated_system = system_prompt[:3000]
+        messages.append({'role': 'system', 'content': truncated_system})
+    # Truncate user prompt too so total stays under limit
+    messages.append({'role': 'user', 'content': prompt[:4000]})
 
     payload = {
         'model': cfg.GROQ_MODEL,
         'messages': messages,
-        'max_tokens': max_tokens,
+        'max_tokens': min(max_tokens, 1024),   # Groq free tier cap
         'temperature': temperature,
     }
 

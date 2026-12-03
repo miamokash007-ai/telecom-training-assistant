@@ -124,7 +124,7 @@ def explain_concept(
         context=context,
     )
 
-    explanation = generate(prompt=prompt, temperature=0.5, max_new_tokens=900)
+    explanation = generate(prompt=prompt, temperature=0.5, max_tokens=900)
 
     sources = [
         {
